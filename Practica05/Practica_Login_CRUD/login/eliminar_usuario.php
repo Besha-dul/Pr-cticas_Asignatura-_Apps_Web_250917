@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -16,12 +17,24 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
 
 if (!$id) {
-    die("ID de usuario no válido.");
+    $_SESSION["mensaje_usuario"] = [
+        "tipo" => "error",
+        "texto" => "El ID del usuario no es válido."
+    ];
+
+    header("Location: usuarios.php");
+    exit();
 }
 
 // Evitar eliminar la propia cuenta
 if ($id == $_SESSION["id"]) {
-    die("No puedes eliminar tu propia cuenta.");
+    $_SESSION["mensaje_usuario"] = [
+        "tipo" => "error",
+        "texto" => "No puedes eliminar tu propia cuenta."
+    ];
+
+    header("Location: usuarios.php");
+    exit();
 }
 
 // Eliminar usuario
@@ -30,15 +43,29 @@ $stmt = mysqli_prepare($conexion, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id);
 
 if (mysqli_stmt_execute($stmt)) {
-    mysqli_stmt_close($stmt);
-    mysqli_close($conexion);
 
-    header("Location: usuarios.php");
-    exit();
+    if (mysqli_stmt_affected_rows($stmt) > 0) {
+        $_SESSION["mensaje_usuario"] = [
+            "tipo" => "exito",
+            "texto" => "El usuario se eliminó correctamente."
+        ];
+    } else {
+        $_SESSION["mensaje_usuario"] = [
+            "tipo" => "error",
+            "texto" => "No se encontró el usuario que deseas eliminar."
+        ];
+    }
+
 } else {
-    echo "Error al eliminar el usuario.";
+    $_SESSION["mensaje_usuario"] = [
+        "tipo" => "error",
+        "texto" => "Ocurrió un error al eliminar el usuario."
+    ];
 }
 
 mysqli_stmt_close($stmt);
 mysqli_close($conexion);
+
+header("Location: usuarios.php");
+exit();
 ?>

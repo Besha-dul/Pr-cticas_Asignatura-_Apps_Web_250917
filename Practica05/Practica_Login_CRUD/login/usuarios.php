@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -5,6 +6,10 @@ if (!isset($_SESSION["id"])) {
     header("Location: index.php");
     exit();
 }
+
+// Recuperar mensajes de operaciones
+$mensaje_usuario = $_SESSION["mensaje_usuario"] ?? null;
+unset($_SESSION["mensaje_usuario"]);
 
 require "conexion.php";
 
@@ -16,66 +21,135 @@ $resultado = mysqli_query($conexion, $sql);
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Lista de usuarios</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MecaGest | Gestión de usuarios</title>
+
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
 
-    <h1>Usuarios registrados</h1>
+<body class="users-page">
 
-    <p>
-        <a href="dashboard.php">Volver al panel</a>
-    </p>
+    <div class="users-container">
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Correo</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
+        <div class="users-header">
+            <h2>Gestión de usuarios</h2>
+            <p>Administración de usuarios registrados en MecaGest</p>
+        </div>
 
-        <?php while ($usuario = mysqli_fetch_assoc($resultado)) { ?>
-        <tr>
-            <td><?php echo $usuario["id"]; ?></td>
+        <div class="users-content">
 
-            <td>
-                <?php echo htmlspecialchars($usuario["nombre"]); ?>
-            </td>
+            <!-- Mensajes de éxito o error -->
+            <?php if ($mensaje_usuario) { ?>
 
-            <td>
-                <?php echo htmlspecialchars($usuario["email"]); ?>
-            </td>
+                <div class="<?php echo $mensaje_usuario['tipo'] === 'exito' ? 'login-success' : 'login-error'; ?>">
 
-            <td>
-                <?php echo $usuario["status"] == 1 ? "Activo" : "Inactivo"; ?>
-            </td>
+                    <strong>
+                        <?php
+                        echo $mensaje_usuario['tipo'] === 'exito'
+                            ? '¡Operación completada!'
+                            : '¡No se pudo completar la operación!';
+                        ?>
+                    </strong>
 
-            <td>
-                <a href="editar_usuario.php?id=<?php echo $usuario["id"]; ?>">
-                    Editar
-                </a>
+                    <p>
+                        <?php echo htmlspecialchars($mensaje_usuario['texto']); ?>
+                    </p>
 
-                <form action="cambiar_estado.php" method="POST">
-                    <input type="hidden" name="id"
-                    value="<?php echo $usuario["id"]; ?>">
+                </div>
 
-                    <button type="submit">Cambiar estado</button>
-                </form>
+            <?php } ?>
 
-                <form action="eliminar_usuario.php" method="POST"
-                onsubmit="return confirm('¿Seguro que deseas eliminar este usuario?');">
+            <a href="dashboard.php">← Volver al panel principal</a>
 
-                    <input type="hidden" name="id"
-                    value="<?php echo $usuario["id"]; ?>">
+            <table>
 
-                    <button type="submit">Eliminar</button>
-                </form>
-            </td>
-        </tr>
-        <?php } ?>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo electrónico</th>
+                    <th>Estado</th>
+                    <th>Editar</th>
+                    <th>Estado</th>
+                    <th>Eliminar</th>
+                </tr>
 
-    </table>
+                <?php while ($usuario = mysqli_fetch_assoc($resultado)) { ?>
+
+                <tr>
+
+                    <td>
+                        <?php echo $usuario["id"]; ?>
+                    </td>
+
+                    <td>
+                        <?php echo htmlspecialchars($usuario["nombre"]); ?>
+                    </td>
+
+                    <td>
+                        <?php echo htmlspecialchars($usuario["email"]); ?>
+                    </td>
+
+                    <td>
+                        <?php if ($usuario["status"] == 1) { ?>
+
+                            <span class="estado-activo">Activo</span>
+
+                        <?php } else { ?>
+
+                            <span class="estado-inactivo">Inactivo</span>
+
+                        <?php } ?>
+                    </td>
+
+                    <td>
+                        <a href="editar_usuario.php?id=<?php echo $usuario["id"]; ?>">
+                            <button type="button">Editar</button>
+                        </a>
+                    </td>
+
+                    <td>
+                        <form action="cambiar_estado.php" method="POST">
+
+                            <input
+                                type="hidden"
+                                name="id"
+                                value="<?php echo $usuario["id"]; ?>"
+                            >
+
+                            <button type="submit">
+                                <?php echo $usuario["status"] == 1 ? "Desactivar" : "Activar"; ?>
+                            </button>
+
+                        </form>
+                    </td>
+
+                    <td>
+                        <form action="eliminar_usuario.php" method="POST"
+      onsubmit="return confirm('¿Estás seguro de que deseas eliminar este usuario? Esta acción no se puede deshacer.');">
+
+                            <input
+                                type="hidden"
+                                name="id"
+                                value="<?php echo $usuario["id"]; ?>"
+                            >
+
+                            <button type="submit">
+                                Eliminar
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                <?php } ?>
+
+            </table>
+
+        </div>
+
+    </div>
 
 </body>
 </html>

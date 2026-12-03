@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -8,8 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
-$email = trim($_POST["email"]);
-$password = $_POST["password"];
+$email = trim($_POST["email"] ?? "");
+$password = $_POST["password"] ?? "";
 
 // Buscar usuario
 $sql = "SELECT id, nombre, password
@@ -24,7 +25,6 @@ $resultado = mysqli_stmt_get_result($stmt);
 
 if ($usuario = mysqli_fetch_assoc($resultado)) {
 
-    // Comprobar contraseña
     if (password_verify($password, $usuario["password"])) {
 
         session_regenerate_id(true);
@@ -36,15 +36,16 @@ if ($usuario = mysqli_fetch_assoc($resultado)) {
         exit();
 
     } else {
-        echo "Contraseña incorrecta.";
+        $_SESSION["error_login"] = "La contraseña es incorrecta.";
     }
 
 } else {
-    echo "El usuario no existe o está inactivo.";
+    $_SESSION["error_login"] = "El correo no existe o el usuario está inactivo.";
 }
 
 mysqli_stmt_close($stmt);
 mysqli_close($conexion);
+
+header("Location: index.php");
+exit();
 ?>
-<br>
-<a href="index.php">Volver al inicio</a>

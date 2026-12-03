@@ -1,36 +1,90 @@
+
+<?php
+session_start();
+
+$error = $_SESSION["error_registro"] ?? "";
+$exito = $_SESSION["exito_registro"] ?? "";
+
+unset($_SESSION["error_registro"]);
+unset($_SESSION["exito_registro"]);
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Registro de usuarios</title>
-</head>
-<body>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <h1>Registrar usuario</h1>
+    <title>MecaGest | Registro</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-brand">
+        <h1>MECA<span>GEST</span></h1>
+        <p>Gestión inteligente de talleres mecánicos</p>
+    </div>
+
+    <h2>Registrar usuario</h2>
 
     <form action="guardar_usuario.php" method="POST">
 
-        <label>Nombre completo:</label><br>
-        <input type="text" name="nombre" required>
-        <br><br>
+        <?php if (!empty($error)) { ?>
+            <div class="register-error">
+                <strong>¡No se pudo completar el registro!</strong>
+                <p><?php echo htmlspecialchars($error); ?></p>
+            </div>
+        <?php } ?>
 
-        <label>Correo electrónico:</label><br>
-        <input type="email" name="email" required>
-        <br><br>
+        <?php if (!empty($exito)) { ?>
+            <div class="register-success">
+                <strong>¡Registro exitoso!</strong>
+                <p><?php echo htmlspecialchars($exito); ?></p>
+            </div>
+        <?php } ?>
 
-        <label>Contraseña:</label><br>
-        <input type="password" name="password" required>
-        <br><br>
+        <label>Nombre completo:</label>
+        <input
+            type="text"
+            name="nombre"
+            placeholder="Ingresa tu nombre completo"
+            required
+        >
 
-        <label>Confirmar contraseña:</label><br>
-        <input type="password" name="confirmar" required>
-        <br><br>
+        <label>Correo electrónico:</label>
+        <input
+            type="email"
+            name="email"
+            placeholder="correo@ejemplo.com"
+            required
+        >
 
-        <button type="submit">Registrarme</button>
+        <label>Contraseña:</label>
+        <input
+            type="password"
+            name="password"
+            placeholder="Crea una contraseña"
+            required
+        >
+
+        <label>Confirmar contraseña:</label>
+        <input
+            type="password"
+            name="confirmar"
+            placeholder="Confirma tu contraseña"
+            required
+        >
+
+        <button type="submit">Crear cuenta</button>
 
     </form>
 
-    <p><a href="index.php">Volver al inicio de sesión</a></p>
+    <p class="auth-footer">
+        ¿Ya tienes una cuenta?
+        <a href="index.php">Iniciar sesión</a>
+    </p>
 
 </body>
 </html>
