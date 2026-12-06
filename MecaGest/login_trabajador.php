@@ -1,0 +1,69 @@
+<?php
+session_start();
+require_once "includes/conexion.php";
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $usuario = trim($_POST["usuario"]);
+    $password = $_POST["password"];
+
+    $consulta = "SELECT * FROM usuarios WHERE usuario = ? AND rol = 'trabajador' LIMIT 1";
+    $stmt = mysqli_prepare($conexion, $consulta);
+
+    mysqli_stmt_bind_param($stmt, "s", $usuario);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+    $trabajador = mysqli_fetch_assoc($resultado);
+
+    if (!$trabajador) {
+        $error = "No existe una cuenta de trabajador con ese usuario.";
+    } elseif ($trabajador["estado"] !== "activo") {
+        $error = "Tu cuenta está inactiva. Contacta al administrador.";
+    } elseif (!password_verify($password, $trabajador["password"])) {
+        $error = "La contraseña es incorrecta.";
+    } else {
+        $_SESSION["id"] = $trabajador["id"];
+        $_SESSION["nombre"] = $trabajador["nombre"];
+        $_SESSION["rol"] = $trabajador["rol"];
+
+        header("Location: trabajador/dashboard.php");
+        exit();
+    }
+
+    mysqli_stmt_close($stmt);
+}
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso de trabajadores - MecaGest</title>
+    <link rel="stylesheet" href="css/estilos.css?v=3">
+</head>
+<body>
+
+    <h1>Acceso para trabajadores</h1>
+
+    <form method="POST" action="">
+        <label for="usuario">Nombre de usuario:</label>
+        <input type="text" id="usuario" name="usuario" required>
+
+        <label for="password">Contraseña:</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Iniciar sesión</button>
+    </form>
+
+    <?php if ($error !== ""): ?>
+        <p><?php echo htmlspecialchars($error); ?></p>
+    <?php endif; ?>
+
+    <p><a href="index.php">Volver al inicio</a></p>
+
+</body>
+</html>
