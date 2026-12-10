@@ -118,7 +118,7 @@ $resultado = mysqli_query($conexion, $consulta);
 
     <title>Gestión de usuarios - MecaGest</title>
 
-    <link rel="stylesheet" href="../css/estilos.css?v=4">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 
 <body>

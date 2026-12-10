@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MecaGest - Inicio</title>
-    <link rel="stylesheet" href="css/estilos.css?v=3">
+    <link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body>
 
@@ -39,10 +39,10 @@
 
             <section class="tarjeta-acceso">
                 <div class="icono-acceso">⚙️</div>
-                <h2>Administradores</h2>
-                <p>Accede a la administración del sistema.</p>
+                <h2>Gerencia</h2>
+                <p>Acceso para gerente o administrador del sistema.</p>
                 <a class="boton-acceso" href="login_administrador.php">
-                    Acceso de administradores
+                    Acceso de gerencia
                 </a>
             </section>
 

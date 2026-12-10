@@ -9,14 +9,14 @@ verificarRol("administrador");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de administrador - MecaGest</title>
-    <link rel="stylesheet" href="../css/estilos.css?v=4">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 <body>
 
     <main class="panel-principal">
 
         <header class="encabezado-panel">
-            <h1>Panel de administración</h1>
+            <h1>Panel de gerencia</h1>
             <p>Bienvenido, <?php echo htmlspecialchars($_SESSION["nombre"]); ?>.</p>
             <p>Desde aquí puedes administrar los usuarios y el catálogo de MecaGest.</p>
         </header>

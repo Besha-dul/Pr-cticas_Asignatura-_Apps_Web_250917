@@ -8,7 +8,7 @@ verificarRol("trabajador");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de trabajador - MecaGest</title>
-    <link rel="stylesheet" href="../css/estilos.css?v=4">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 <body>
 
@@ -32,14 +32,14 @@ verificarRol("trabajador");
             <div class="tarjeta-acceso">
                 <div class="icono-acceso">📦</div>
                 <h2>Préstamos</h2>
-                <p>Registra préstamos de herramientas y refacciones a otros trabajadores.</p>
-                <a class="boton-acceso" href="prestamos.php">Registrar préstamo</a>
+                <p>Registra préstamos de herramientas y entregas de refacciones a clientes registrados.</p>
+                <a class="boton-acceso" href="prestamos.php">Registrar operación</a>
             </div>
 
             <div class="tarjeta-acceso">
                 <div class="icono-acceso">↩️</div>
                 <h2>Devoluciones</h2>
-                <p>Registra la devolución de los artículos que recibiste prestados.</p>
+                <p>Registra el regreso de herramientas y de refacciones defectuosas.</p>
                 <a class="boton-acceso" href="devoluciones.php">Gestionar devoluciones</a>
             </div>
 

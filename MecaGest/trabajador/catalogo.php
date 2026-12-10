@@ -26,7 +26,7 @@ if (!$resultado) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo - MecaGest</title>
-    <link rel="stylesheet" href="../css/estilos.css?v=4">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 <body>
 

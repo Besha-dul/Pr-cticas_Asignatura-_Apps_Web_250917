@@ -15,12 +15,16 @@ $nombre = $_SESSION["nombre"];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de cliente - MecaGest</title>
-    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 <body>
 
-    <h1>¡Bienvenido a MecaGest!</h1>
+    <main class="panel-principal tarjeta">
+    <header class="encabezado-panel">
+        <span class="sobrelinea">ÁREA DE CLIENTES</span>
+        <h1>¡Bienvenido a MecaGest!</h1>
 
+    </header>
     <h2>Hola, <?php echo htmlspecialchars($nombre); ?></h2>
 
     <p>Has iniciado sesión correctamente como cliente.</p>
@@ -30,7 +34,7 @@ $nombre = $_SESSION["nombre"];
         diseñado para administrar herramientas, refacciones e inventario.
     </p>
 
-    <a href="../cerrar_sesion.php">Cerrar sesión</a>
-
+    <a class="enlace-salir" href="../cerrar_sesion.php">Cerrar sesión</a>
+    </main>
 </body>
 </html>

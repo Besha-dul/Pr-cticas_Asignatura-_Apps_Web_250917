@@ -177,7 +177,7 @@ $consulta_catalogo = mysqli_query(
 
     <title>Administrar catálogo - MecaGest</title>
 
-    <link rel="stylesheet" href="../css/estilos.css?v=4">
+    <link rel="stylesheet" href="../css/estilos.css?v=5">
 </head>
 
 <body>
