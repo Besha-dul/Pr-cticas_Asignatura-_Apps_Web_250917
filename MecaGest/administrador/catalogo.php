@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -29,14 +30,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $categoria = $_POST["categoria"] ?? "";
         $cantidad = filter_var($_POST["cantidad"] ?? null, FILTER_VALIDATE_INT);
 
+        $longitud_nombre = mb_strlen($nombre, "UTF-8");
+        $longitud_descripcion = mb_strlen($descripcion, "UTF-8");
+
         if (
             $nombre === "" ||
+            $longitud_nombre > 100 ||
+            $longitud_descripcion > 500 ||
             !in_array($categoria, ["herramienta", "refaccion"], true) ||
             $cantidad === false ||
             $cantidad < 0
         ) {
-            $mensaje = "Verifica los datos del artículo.";
+            $mensaje = "Verifica los datos. El nombre admite hasta 100 caracteres y la descripción hasta 500.";
             $tipo_mensaje = "error";
+
         } else {
 
             $consulta = mysqli_prepare(
@@ -62,6 +69,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $mensaje = "No se pudo registrar el artículo.";
                 $tipo_mensaje = "error";
             }
+
+            mysqli_stmt_close($consulta);
         }
     }
 
@@ -74,15 +83,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $categoria = $_POST["categoria"] ?? "";
         $cantidad = filter_var($_POST["cantidad"] ?? null, FILTER_VALIDATE_INT);
 
+        $longitud_nombre = mb_strlen($nombre, "UTF-8");
+        $longitud_descripcion = mb_strlen($descripcion, "UTF-8");
+
         if (
             $id <= 0 ||
             $nombre === "" ||
+            $longitud_nombre > 100 ||
+            $longitud_descripcion > 500 ||
             !in_array($categoria, ["herramienta", "refaccion"], true) ||
             $cantidad === false ||
             $cantidad < 0
         ) {
-            $mensaje = "Verifica los datos del artículo.";
+            $mensaje = "Verifica los datos. El nombre admite hasta 100 caracteres y la descripción hasta 500.";
             $tipo_mensaje = "error";
+
         } else {
 
             $consulta = mysqli_prepare(
@@ -112,6 +127,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $mensaje = "No se pudo actualizar el artículo.";
                 $tipo_mensaje = "error";
             }
+
+            mysqli_stmt_close($consulta);
         }
     }
 
@@ -139,6 +156,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $mensaje = "No se pudo cambiar el estado del artículo.";
             $tipo_mensaje = "error";
         }
+
+        mysqli_stmt_close($consulta);
     }
 }
 
@@ -159,6 +178,8 @@ if (isset($_GET["editar"])) {
 
     $resultado_editar = mysqli_stmt_get_result($consulta_editar);
     $articulo_editar = mysqli_fetch_assoc($resultado_editar);
+
+    mysqli_stmt_close($consulta_editar);
 }
 
 // Consultar todos los artículos
@@ -177,7 +198,7 @@ $consulta_catalogo = mysqli_query(
 
     <title>Administrar catálogo - MecaGest</title>
 
-    <link rel="stylesheet" href="../css/estilos.css?v=5">
+    <link rel="stylesheet" href="../css/estilos.css?v=6">
 </head>
 
 <body>
@@ -218,12 +239,21 @@ $consulta_catalogo = mysqli_query(
                         type="text"
                         name="nombre"
                         id="nombre"
+                        maxlength="100"
                         value="<?php echo htmlspecialchars($articulo_editar["nombre"]); ?>"
                         required
                     >
 
                     <label for="descripcion">Descripción:</label>
-                    <textarea name="descripcion" id="descripcion"><?php echo htmlspecialchars($articulo_editar["descripcion"] ?? ""); ?></textarea>
+                    <textarea
+                        name="descripcion"
+                        id="descripcion"
+                        maxlength="500"
+                    ><?php echo htmlspecialchars($articulo_editar["descripcion"] ?? ""); ?></textarea>
+
+                    <small class="contador-descripcion">
+                        <span id="contadorDescripcion">0</span> / 500 caracteres
+                    </small>
 
                     <label for="categoria">Categoría:</label>
                     <select name="categoria" id="categoria" required>
@@ -264,6 +294,7 @@ $consulta_catalogo = mysqli_query(
                         type="text"
                         name="nombre"
                         id="nombre"
+                        maxlength="100"
                         placeholder="Ej. Llave inglesa"
                         required
                     >
@@ -272,8 +303,13 @@ $consulta_catalogo = mysqli_query(
                     <textarea
                         name="descripcion"
                         id="descripcion"
+                        maxlength="500"
                         placeholder="Describe brevemente el artículo..."
                     ></textarea>
+
+                    <small class="contador-descripcion">
+                        <span id="contadorDescripcion">0</span> / 500 caracteres
+                    </small>
 
                     <label for="categoria">Categoría:</label>
                     <select name="categoria" id="categoria" required>
@@ -401,6 +437,23 @@ $consulta_catalogo = mysqli_query(
         </p>
 
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const descripcion = document.getElementById("descripcion");
+            const contador = document.getElementById("contadorDescripcion");
+
+            if (descripcion && contador) {
+
+                function actualizarContador() {
+                    contador.textContent = Array.from(descripcion.value).length;
+                }
+
+                descripcion.addEventListener("input", actualizarContador);
+                actualizarContador();
+            }
+        });
+    </script>
 
 </body>
 </html>

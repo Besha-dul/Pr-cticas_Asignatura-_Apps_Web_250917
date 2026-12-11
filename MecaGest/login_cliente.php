@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "includes/conexion.php";
@@ -39,34 +40,85 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Acceso de clientes - MecaGest</title>
-<link rel="stylesheet" href="css/estilos.css?v=5">
+
+    <link rel="stylesheet" href="css/estilos.css?v=5">
+
+    
 </head>
+
 <body>
 
-    <h1>Acceso para clientes</h1>
+    <main class="login-cliente-contenedor">
 
-    <form method="POST" action="">
-        <label for="correo">Correo electrónico:</label>
-        <input type="email" id="correo" name="correo" required>
+        <header class="login-cliente-encabezado">
 
-        <label for="password">Contraseña:</label>
-        <input type="password" id="password" name="password" required>
+            
 
-        <button type="submit">Iniciar sesión</button>
-    </form>
+            <h1>Acceso para clientes</h1>
 
-    <?php if ($error !== ""): ?>
-        <p><?php echo htmlspecialchars($error); ?></p>
-    <?php endif; ?>
+            <p>Ingresa tus datos para acceder a MecaGest.</p>
 
-    <p>¿Todavía no tienes cuenta?</p>
-    <a href="registro.php">Registrarme</a>
+        </header>
 
-    <p><a href="index.php">Volver al inicio</a></p>
+        <section class="login-cliente-tarjeta">
+
+            <?php if ($error !== ""): ?>
+                <div class="login-cliente-error" role="alert">
+                    <?php echo htmlspecialchars($error); ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" action="">
+
+                <label for="correo">Correo electrónico</label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="ejemplo@correo.com"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Ingresa tu contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">Iniciar sesión</button>
+
+            </form>
+
+        </section>
+
+        <div class="login-cliente-registro">
+
+            <p>¿Todavía no tienes cuenta?</p>
+
+            <a href="registro.php">Crear una cuenta</a>
+
+        </div>
+
+        <div class="login-cliente-inicio">
+
+            <a href="index.php">← Volver al inicio</a>
+
+        </div>
+
+    </main>
 
 </body>
 </html>

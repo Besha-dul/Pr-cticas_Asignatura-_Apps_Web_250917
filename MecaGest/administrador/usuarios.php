@@ -1,3 +1,4 @@
+
 <?php
 require_once "../includes/conexion.php";
 require_once "../includes/funciones.php";
@@ -17,19 +18,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["registrar_trabajador"
     $telefono = trim($_POST["telefono"] ?? "");
     $password = $_POST["password"] ?? "";
 
+    // Calcular longitudes
+    $longitud_nombre = mb_strlen($nombre, "UTF-8");
+    $longitud_apellidos = mb_strlen($apellidos, "UTF-8");
+    $longitud_correo = mb_strlen($correo, "UTF-8");
+    $longitud_usuario = mb_strlen($usuario, "UTF-8");
+    $longitud_password = strlen($password);
+
+    // Validaciones
     if (
         $nombre === "" ||
         $apellidos === "" ||
         $correo === "" ||
-        $usuario === ""
+        $usuario === "" ||
+        $telefono === "" ||
+        $password === ""
     ) {
         $error = "Completa todos los campos obligatorios.";
+
+    } elseif (
+        $longitud_nombre > 100 ||
+        $longitud_apellidos > 100 ||
+        $longitud_correo > 100 ||
+        $longitud_usuario > 50
+    ) {
+        $error = "Verifica la cantidad de caracteres permitidos en los campos.";
+
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         $error = "Ingresa un correo electrónico válido.";
-    } elseif (strlen($password) < 8) {
-        $error = "La contraseña debe tener al menos 8 caracteres.";
+
+    } elseif (!preg_match("/^[0-9]{10}$/", $telefono)) {
+        $error = "El teléfono debe contener exactamente 10 dígitos numéricos.";
+
+    } elseif ($longitud_password < 8 || $longitud_password > 64) {
+        $error = "La contraseña debe tener entre 8 y 64 caracteres.";
+
+    } elseif (!preg_match("/[A-Z]/", $password)) {
+        $error = "La contraseña debe contener al menos una letra mayúscula.";
+
+    } elseif (!preg_match("/[0-9]/", $password)) {
+        $error = "La contraseña debe contener al menos un número.";
+
     } else {
 
+        // Comprobar si el correo o usuario ya existen
         $consulta = "SELECT id FROM usuarios WHERE correo = ? OR usuario = ?";
         $stmt = mysqli_prepare($conexion, $consulta);
 
@@ -39,19 +71,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["registrar_trabajador"
         $resultado = mysqli_stmt_get_result($stmt);
 
         if (mysqli_num_rows($resultado) > 0) {
+
             $error = "El correo o nombre de usuario ya está registrado.";
+
         } else {
 
+            // Encriptar contraseña
             $password_segura = password_hash($password, PASSWORD_DEFAULT);
 
+            // Registrar trabajador
             $consulta = "INSERT INTO usuarios
                 (nombre, apellidos, correo, usuario, telefono, password, rol, estado)
                 VALUES (?, ?, ?, ?, ?, ?, 'trabajador', 'activo')";
 
-            $stmt = mysqli_prepare($conexion, $consulta);
+            $stmt_insertar = mysqli_prepare($conexion, $consulta);
 
             mysqli_stmt_bind_param(
-                $stmt,
+                $stmt_insertar,
                 "ssssss",
                 $nombre,
                 $apellidos,
@@ -61,11 +97,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["registrar_trabajador"
                 $password_segura
             );
 
-            if (mysqli_stmt_execute($stmt)) {
+            if (mysqli_stmt_execute($stmt_insertar)) {
                 $mensaje = "Trabajador registrado correctamente.";
             } else {
                 $error = "No se pudo registrar al trabajador.";
             }
+
+            mysqli_stmt_close($stmt_insertar);
         }
 
         mysqli_stmt_close($stmt);
@@ -112,13 +150,14 @@ $resultado = mysqli_query($conexion, $consulta);
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Gestión de usuarios - MecaGest</title>
 
-    <link rel="stylesheet" href="../css/estilos.css?v=5">
+    <link rel="stylesheet" href="../css/estilos.css?v=6">
 </head>
 
 <body>
@@ -152,19 +191,54 @@ $resultado = mysqli_query($conexion, $consulta);
             <form method="POST" action="">
 
                 <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" required>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    maxlength="100"
+                    required
+                >
 
                 <label for="apellidos">Apellidos:</label>
-                <input type="text" id="apellidos" name="apellidos" required>
+                <input
+                    type="text"
+                    id="apellidos"
+                    name="apellidos"
+                    maxlength="100"
+                    required
+                >
 
                 <label for="correo">Correo electrónico:</label>
-                <input type="email" id="correo" name="correo" required>
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    maxlength="100"
+                    required
+                >
 
                 <label for="usuario">Nombre de usuario:</label>
-                <input type="text" id="usuario" name="usuario" required>
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    maxlength="50"
+                    required
+                >
 
                 <label for="telefono">Teléfono:</label>
-                <input type="tel" id="telefono" name="telefono">
+                <input
+                    type="tel"
+                    id="telefono"
+                    name="telefono"
+                    minlength="10"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    title="Ingresa exactamente 10 dígitos numéricos."
+                    placeholder="Ej. 1234567890"
+                    required
+                >
 
                 <label for="password">Contraseña:</label>
                 <input
@@ -172,6 +246,7 @@ $resultado = mysqli_query($conexion, $consulta);
                     id="password"
                     name="password"
                     minlength="8"
+                    maxlength="64"
                     autocomplete="new-password"
                     required
                 >
@@ -214,7 +289,9 @@ $resultado = mysqli_query($conexion, $consulta);
 
                             <tr>
 
-                                <td><?php echo (int) $fila["id"]; ?></td>
+                                <td>
+                                    <?php echo (int) $fila["id"]; ?>
+                                </td>
 
                                 <td>
                                     <?php echo htmlspecialchars($fila["nombre"] . " " . $fila["apellidos"]); ?>
